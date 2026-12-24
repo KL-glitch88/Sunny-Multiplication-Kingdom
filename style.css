@@ -41,4 +41,22 @@ header button,.quiet{font-size:13px;padding:7px}
 header{padding:7px 0}.panel{padding:10px}.grid{gap:6px}.grid button{font-size:13px}
 main{padding-top:5px}p{font-size:15px}h1{font-size:32px}
 }
-@media(prefers-reduced-motion:no-preference){.friend{animation:bob 3s ease-in-out infinite}@keyframes bob{50%{transform:translateY(-7px)}}}
+@media(prefers-reduced-motion:no-preference){
+.friend{animation:bob 3.4s ease-in-out infinite}
+.art-float{animation:artFloat 4.6s ease-in-out infinite}
+.art-drift{animation:artDrift 7.5s ease-in-out infinite}
+.art-sway{transform-box:fill-box;transform-origin:50% 95%;animation:artSway 4.2s ease-in-out infinite}
+.art-pulse{transform-box:fill-box;transform-origin:center;animation:artPulse 2.8s ease-in-out infinite}
+.art-twinkle{transform-box:fill-box;transform-origin:center;animation:artTwinkle 2.6s ease-in-out infinite}
+.art-shimmer{transform-box:fill-box;transform-origin:center;animation:artShimmer 3.8s ease-in-out infinite}
+.art-wobble{transform-box:fill-box;transform-origin:50% 88%;animation:artWobble 3.4s ease-in-out infinite}
+@keyframes bob{50%{transform:translateY(-5px)}}
+@keyframes artFloat{50%{transform:translateY(-3.5px)}}
+@keyframes artDrift{50%{transform:translateX(5px)}}
+@keyframes artSway{0%,100%{transform:rotate(-2.2deg)}50%{transform:rotate(2.4deg)}}
+@keyframes artPulse{0%,100%{opacity:.78;transform:scale(.97)}50%{opacity:1;transform:scale(1.05)}}
+@keyframes artTwinkle{0%,100%{opacity:.45;transform:scale(.86)}50%{opacity:1;transform:scale(1.08)}}
+@keyframes artShimmer{0%,100%{opacity:.55;transform:scaleX(.96)}50%{opacity:.92;transform:scaleX(1.06)}}
+@keyframes artWobble{0%,100%{transform:rotate(-2deg)}50%{transform:rotate(2.2deg)}}
+}
+

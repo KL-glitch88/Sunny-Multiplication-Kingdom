@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="en-AU">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Art Preview — Sunny’s Multiplication Kingdom</title>
+<link rel="stylesheet" href="style.css">
+<style>
+  .preview-wrap { width: min(980px, 94%); margin: 0 auto 48px; }
+  .preview-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; padding: 14px 0; }
+  .preview-bar a { color: #ffda74; text-decoration: none; font-size: 15px; border: 1px solid #ffffff40; background: #ffffff16; border-radius: 17px; padding: 10px 16px; min-height: 44px; display: inline-flex; align-items: center; }
+  .preview-section { background: #29284c; border: 2px solid #ffffff28; border-radius: 28px; padding: 20px; margin: 22px auto; }
+  .preview-cards { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-top: 16px; }
+  .preview-card { background: #fff7df; color: #282244; border-radius: 24px; overflow: hidden; box-shadow: 0 7px #b9a4ce, inset 0 0 0 3px #fff; padding-bottom: 12px; }
+  .preview-card h3 { margin: 12px 10px 4px; font-size: 19px; }
+  .preview-card p { margin: 0 10px; font-size: 13px; color: #544675; font-weight: 600; }
+  .crops { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin-top: 18px; }
+  .crop-box { background: #fff7df; color: #282244; border-radius: 20px; overflow: hidden; display: grid; grid-template-columns: 42% 58%; align-items: center; box-shadow: 0 5px #b9a4ce; min-height: 118px; }
+  .crop-box svg { height: 100%; }
+  .crop-box div { padding: 8px 10px; text-align: left; font-size: 14px; }
+  .crop-box span { display: block; font-size: 12px; color: #5a4c7a; margin-top: 3px; }
+  .hatch-world { margin-top: 20px; text-align: left; }
+  .hatch-world h3 { margin: 0 0 10px; font-size: 18px; color: #ffdb79; text-align: center; }
+  .hatch-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
+  .hatch-tile { background: #fff7df; color: #282244; border-radius: 20px; padding: 10px 10px 12px; box-shadow: 0 5px #b9a4ce, inset 0 0 0 2px #fff; text-align: center; }
+  .hatch-tile svg { max-width: 112px; }
+  .hatch-tile strong { display: block; margin-top: 6px; font-size: 15px; text-transform: capitalize; }
+  .hatch-tile span { display: block; font-size: 12px; color: #5d4f7d; }
+  .pause-motion *, .pause-motion *::before, .pause-motion *::after { animation: none !important; transition: none !important; }
+  @media (max-width: 720px) {
+    .preview-cards, .crops { grid-template-columns: 1fr; }
+    .hatch-row { grid-template-columns: repeat(2, 1fr); }
+    .preview-bar small { order: 3; width: 100%; margin-top: 2px; }
+    .preview-bar a, .preview-bar button { font-size: 13px; padding: 8px 12px; }
+  }
+</style>
+<body>
+  <div class="preview-wrap">
+    <nav class="preview-bar">
+      <a href="index.html">← Back to game</a>
+      <small>Guardian &amp; Hatchery Art Preview</small>
+      <button type="button" class="quiet" id="motionToggle">Pause idle motion</button>
+    </nav>
+
+    <h1>Guardian &amp; Hatchery Art</h1>
+    <p>Standalone local preview of <code>scene(t)</code> and <code>hatchArt(table, stage)</code> with unique per-instance SVG IDs.</p>
+
+    <section class="preview-section">
+      <small>Full 300 × 210 frames</small>
+      <h2>Three Guardian Worlds</h2>
+      <div class="preview-cards" id="guardianCards"></div>
+
+      <small style="display:block;margin-top:22px">Narrow mobile crop check (42% width slice)</small>
+      <div class="crops" id="cropStrip"></div>
+    </section>
+
+    <section class="preview-section">
+      <small>hatchArt(table, stage)</small>
+      <h2>Eggs, Hatchlings, Dragons &amp; Gold</h2>
+      <div id="hatchMatrix"></div>
+    </section>
+  </div>
+
+  <script src="art.js"></script>
+  <script>
+    const worldMeta = [
+      { table: 2, name: 'Bunny Meadow', guardian: 'Twin Bunny', detail: 'Carrot satchel & clover meadow' },
+      { table: 5, name: 'Starfish Beach', guardian: 'Starry', detail: 'Tide pool & shell crown' },
+      { table: 10, name: 'Robot City', guardian: 'Decabot', detail: 'Glowing battery pack & rooftop garden' }
+    ];
+    const stages = [
+      { key: 'egg', note: 'Before hatching' },
+      { key: 'hatchling', note: 'Hatched (guided)' },
+      { key: 'dragon', note: 'Solved independently' },
+      { key: 'gold', note: '3 different days' }
+    ];
+
+    document.getElementById('guardianCards').innerHTML = worldMeta.map(w => `
+      <article class="preview-card">
+        ${scene(w.table)}
+        <h3>${w.guardian} · ×${w.table}</h3>
+        <p>${w.detail}</p>
+      </article>
+    `).join('');
+
+    document.getElementById('cropStrip').innerHTML = worldMeta.map(w => `
+      <div class="crop-box">
+        ${scene(w.table)}
+        <div><strong>${w.name}</strong><span>${w.guardian} centred</span></div>
+      </div>
+    `).join('');
+
+    document.getElementById('hatchMatrix').innerHTML = worldMeta.map(w => `
+      <div class="hatch-world">
+        <h3>${w.name} (×${w.table})</h3>
+        <div class="hatch-row">
+          ${stages.map(s => `
+            <div class="hatch-tile">
+              ${hatchArt(w.table, s.key)}
+              <strong>${s.key}</strong>
+              <span>${s.note}</span>
+            </div>
+          `).join('')}
+        </div>
+      </div>
+    `).join('');
+
+    const toggle = document.getElementById('motionToggle');
+    toggle.addEventListener('click', () => {
+      const paused = document.body.classList.toggle('pause-motion');
+      toggle.textContent = paused ? 'Resume idle motion' : 'Pause idle motion';
+    });
+  </script>
+</body>
+</html>
