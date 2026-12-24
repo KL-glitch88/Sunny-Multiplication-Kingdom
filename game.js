@@ -1,0 +1,181 @@
+const $=id=>document.getElementById(id)
+const worlds={
+ 2:['Bunny Meadow','Twin Bunny','🐰','🥕','Give each bunny 2 carrots.'],
+ 5:['Starfish Beach','Starry','⭐','🐚','Give each starfish 5 shells.'],
+ 10:['Robot City','Decabot','🤖','🔋','Give each robot 10 batteries.']
+}
+const tables=[2,5,10], numbers=Array.from({length:10},(_,i)=>i+1)
+const key='sunny.kingdom.v1'
+let save={stars:0,facts:{}},offline=false
+try{save=JSON.parse(localStorage.getItem(key))||save}catch{offline=true}
+function persist(){
+ try{localStorage.setItem(key,JSON.stringify(save))}catch{offline=true}
+}
+const date=()=>Math.floor((Date.now()+28800000)/86400000)
+const fact=(t,n)=>save.facts[t+'-'+n]||{tries:0,right:0,days:0,due:0}
+const count=t=>numbers.filter(n=>fact(t,n).done).length
+const level=r=>r.days>=3?'🌟':r.right?'🐲':r.done?'🐣':'🥚'
+let t,n,round,queue,answer,helped,entry,ink=false,missed
+function show(html){
+ $('stars').textContent='⭐ '+save.stars
+ $('stage').innerHTML=html+(offline?'<p>Progress is temporary. Storage is unavailable.</p>':'')
+ window.scrollTo(0,0)
+}
+function home(){
+ show(`<small>Sunny’s adventure</small><h1>Multiplication Kingdom</h1>
+ <p>Pick an island. Hatch ten eggs to wake its guardian!</p>
+ <div class="worlds">${tables.map(x=>`<button onclick="start(${x})">${scene(x)}
+ <section>${worlds[x][0]}<span>× ${x} &nbsp; · &nbsp; ${count(x)} / 10 eggs</span>
+ <div class="track"><i style="width:${count(x)*10}%"></i></div>
+ ${count(x)===10?'Play again':'Explore →'}</section></button>`).join('')}</div>
+ <button onclick="album(false)">🥚 My hatchery</button>`)
+}
+function album(parent){
+ show(`<div class="panel"><h2>${parent?'Parent Corner':'My hatchery'}</h2>
+ <p>${parent?'Independent scores count first attempts without help. Guided rounds are excluded. Progress stays in this browser.':'Hatch an egg, solve it on your own, then earn gold on three different days. Tap a tile to practise.'}</p>
+ ${tables.map(x=>`<small>${worlds[x][0]} · × ${x}</small>
+ ${count(x)===10?`<div class="hero">${scene(x)}</div>${worlds[x][1]} is awake!`:''}
+ ${parent?`<table><tr><th>Fact</th><th>Independent</th><th>Guided</th><th>Days won</th></tr>${numbers.map(i=>{
+ const r=fact(x,i)
+ return `<tr><td>${i} × ${x}</td><td>${r.right} / ${r.tries}</td><td>${r.guided||0}</td><td>${r.days}</td></tr>`
+ }).join('')}</table><br>`:`<div class="grid">${numbers.map(i=>`<button onclick="start(${x},${i})"><strong>${level(fact(x,i))}</strong>${i} × ${x}</button>`).join('')}</div>`}`).join('')}
+ <button onclick="home()">Islands</button></div>`)
+}
+// Revisit weak facts, introduce new groups, then review due facts.
+function start(x,focus){
+ t=x
+ const priority=i=>{
+ const r=fact(t,i)
+ if(!r.done)return 1+i/100
+ if(!r.right)return 0.5+Math.random()*.2
+ return (r.due<=date()?0:2)+Math.random()*.4
+ }
+ const sorted=numbers.map(i=>[i,priority(i)]).sort((a,b)=>a[1]-b[1]).map(a=>a[0])
+ const fresh=numbers.find(i=>!fact(t,i).done)
+ queue=[...new Set([focus,fresh,...sorted].filter(Boolean))].slice(0,4)
+ round=0
+ next()
+}
+function next(){
+ if(round===queue.length){
+ show(`<div class="panel"><small>Mission complete</small><div class="hero">${scene(t)}</div>
+ <h2>${count(t)===10?worlds[t][1]+' is awake!':'Four stars for you!'}</h2>
+ <p>${count(t)} of 10 eggs hatched in ${worlds[t][0]}.</p>
+ <button onclick="start(t)">Play again</button> <button class="quiet" onclick="album(false)">My hatchery</button></div>`)
+ return
+ }
+ n=queue[round]
+ missed=false
+ helped=false
+ if(!fact(t,n).done)build()
+ else ask()
+}
+function heading(){
+ return `<small>${worlds[t][0]} · ${round+1} of 4</small>`
+}
+function objects(){
+ return '<b style="--n:'+Math.min(t,5)+'">'+('<span>'+worlds[t][3]+'</span>').repeat(t)+'</b>'
+}
+let filled
+function build(){
+ helped=true
+ filled=0
+ show(`<div class="panel">${heading()}<h2>${worlds[t][4]}</h2>
+ <p>Tap each friend to fill a group.</p><div class="groups">
+ ${Array.from({length:n},(_,i)=>`<button aria-label="Fill group ${i+1}" onclick="fillGroup(this)">${worlds[t][2]}</button>`).join('')}
+ </div><h2 id="tally" aria-live="polite">0</h2><div id="go"></div></div>`)
+}
+function fillGroup(el){
+ if(el.disabled)return
+ el.disabled=true
+ el.style.opacity=1
+ el.innerHTML=objects()
+ filled++
+ $('tally').textContent=numbers.slice(0,filled).map(i=>i*t).join(' → ')
+ if(filled===n)$('go').innerHTML=`<p>${Array(n).fill(t).join(' + ')} = ${n*t}</p><button onclick="ask()">Try it from memory →</button>`
+}
+function ask(){
+ entry=''
+ answer=n*t
+ show(`<div class="panel">${heading()}<p>${n} groups of ${t}. How many altogether?</p>
+ <h1>${n} × ${t} = <span id="answer">?</span></h1>
+ <div id="feedback" role="status"></div>
+ <div id="input"></div>
+ <button class="quiet" onclick="build()">Show groups</button>
+ <button class="quiet" id="mode" onclick="ink=!ink;controls()"></button></div>`)
+ controls()
+}
+function controls(){
+ entry=''
+ $('answer').textContent='?'
+ $('mode').textContent=ink?'Use keypad':'✎ Write digits'
+ if(!ink){
+ $('input').innerHTML='<div class="keys">'+[1,2,3,4,5,6,7,8,9,'⌫',0,'Go'].map(k=>`<button onclick="press('${k}')">${k}</button>`).join('')+'</div>'
+ return
+ }
+ $('input').innerHTML='<p>Write one digit per box. Check what I read.</p>'+('<canvas width="180" height="210"></canvas>').repeat(3)+'<p><button class="quiet" onclick="controls()">Clear</button> <button onclick="check()">Go</button></p>'
+ const boxes=[...document.querySelectorAll('canvas')]
+ boxes.forEach(c=>{
+ const ctx=c.getContext('2d')
+ ctx.lineWidth=15
+ ctx.lineCap='round'
+ ctx.strokeStyle='#332965'
+ function point(e){
+ const b=c.getBoundingClientRect()
+ return [(e.clientX-b.left)*180/b.width,(e.clientY-b.top)*210/b.height]
+ }
+ c.onpointerdown=e=>{c.setPointerCapture(e.pointerId);ctx.beginPath();ctx.moveTo(...point(e))}
+ c.onpointermove=e=>{if(c.hasPointerCapture(e.pointerId)){ctx.lineTo(...point(e));ctx.stroke()}}
+ c.onpointerup=()=>{
+ entry=boxes.map(box=>inkPredict(inkSample(box))?.digit??'').join('')
+ $('answer').textContent=entry||'?'
+ }
+ })
+}
+function press(k){
+ if(k==='Go')return check()
+ if(k==='⌫')entry=entry.slice(0,-1)
+ else if(entry.length<3)entry+=k
+ $('answer').textContent=entry||'?'
+}
+document.addEventListener('keydown',e=>{
+ if(!$('answer')||ink||e.altKey||e.ctrlKey||e.metaKey)return
+ if(/^([0-9]|Backspace|Enter)$/.test(e.key)){
+ e.preventDefault()
+ press(e.key==='Enter'?'Go':e.key==='Backspace'?'⌫':e.key)
+ }
+})
+function check(){
+ if(!entry||!$('answer'))return
+ const r=fact(t,n)
+ save.facts[t+'-'+n]=r
+ const ok=Number(entry)===answer
+ if(!missed&&!helped){
+ r.tries++
+ if(ok){
+ r.right++
+ if(r.last!==date()){
+ r.last=date()
+ r.days++
+ r.due=date()+[1,3,7,14,30][Math.min(4,r.days-1)]
+ }
+ }else r.due=0
+ }
+ if(!ok){
+ missed=true
+ persist()
+ controls()
+ $('feedback').textContent='Try again or tap Show groups.'
+ return
+ }
+ if(helped)r.guided=(r.guided||0)+1
+ const first=!r.done
+ r.done=true
+ save.stars++
+ round++
+ persist()
+ show(`<div class="panel"><small>+1 star</small><h1>${level(r)} ${first?'It hatched!':'You got it!'}</h1>
+ <h2>${n} × ${t} = ${answer}</h2><p>Turn it around! ${t} × ${n} = ${answer}</p>
+ <button onclick="next()">${round===4?'See reward':'Next friend'} →</button></div>`)
+}
+home()
