@@ -32,3 +32,25 @@ with sync_playwright() as p:
  assert a.evaluate('document.body.scrollWidth')<=360
  print(errors)
  assert not errors
+ # Shell Trail is a free practice round and never changes scores.
+ before=a.evaluate('JSON.stringify(save)')
+ a.evaluate('shellRun()')
+ a.locator('.trail [value="10"]').click()
+ assert a.locator('.trail :disabled').count()==0
+ for value in range(5,51,5):
+  a.locator(f'.trail [value="{value}"]').click()
+ assert 'All ten' in a.locator('#trailStatus').inner_text()
+ assert a.evaluate('JSON.stringify(save)')==before
+ # Simulate new Perth days with the same fact in a disposable profile.
+ a.evaluate('window.testTime=Date.now(); Date.now=()=>window.testTime')
+ for day in [1,1,2,3]:
+  a.evaluate('start(5,1)')
+  a.keyboard.type('5')
+  a.keyboard.press('Enter')
+  assert a.evaluate('fact(5,1).days')==day
+  if day==1 and a.evaluate('window.repeated!==true'):
+   a.evaluate('window.repeated=true')
+  else:
+   a.evaluate('window.testTime+=86400000')
+ assert a.locator('.reward svg.sprite').get_attribute('aria-label')=='Legendary'
+ assert not errors

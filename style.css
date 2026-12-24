@@ -42,3 +42,22 @@ header{padding:7px 0}.panel{padding:10px}.grid{gap:6px}.grid button{font-size:13
 main{padding-top:5px}p{font-size:15px}h1{font-size:32px}
 }
 @media(prefers-reduced-motion:no-preference){.friend{animation:bob 3s ease-in-out infinite}@keyframes bob{50%{transform:translateY(-7px)}}}
+.meadow,.reward{background:#a4c96e url(art/meadow.webp) center/cover;display:grid;place-items:end center;overflow:hidden}
+.meadow{aspect-ratio:10/7;width:100%;grid-row:1/4}
+.meadow img{height:93%;width:100%;object-fit:contain;min-height:0;position:absolute;bottom:2%}
+.meadow{position:relative}
+.lesson.meadow{aspect-ratio:3/1;max-width:355px;border-radius:18px;margin:10px auto}
+.reward{width:100%;aspect-ratio:16/9;max-width:410px;border-radius:20px;margin:12px auto;padding-bottom:3%}
+.sprite{overflow:hidden;width:auto;max-width:100%;height:auto}
+.reward .sprite{height:clamp(112px,39vw,188px)}
+.grid strong:has(.sprite){height:clamp(40px,13vw,75px);display:grid;align-items:end;justify-items:center}
+.grid .sprite{max-height:clamp(40px,13vw,75px)}
+@media(max-width:650px){.worlds .meadow{height:100%;aspect-ratio:auto;min-height:106px}}
+.beach{background:#f9d689 url(art/beach.webp) center/cover}
+.beach .friend{position:absolute;height:73%;bottom:7%;aspect-ratio:469/465}
+.beach .friend .sprite{width:100%;height:100%;object-fit:contain}
+.groups .sprite{width:39px;height:38px}
+.groups button:has(.sprite){min-width:70px}
+.days{display:block;letter-spacing:2px;font-size:13px;color:#11675f}
+.panel> .days{color:#a8f6df;font-size:18px}
+.trail button:disabled{background:#89f1cc;opacity:1}

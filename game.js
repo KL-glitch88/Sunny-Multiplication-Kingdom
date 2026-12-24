@@ -28,17 +28,21 @@ function home(){
  <section>${worlds[x][0]}<span>× ${x} &nbsp; · &nbsp; ${count(x)} / 10 eggs</span>
  <div class="track"><i style="width:${count(x)*10}%"></i></div>
  ${count(x)===10?'Play again':'Explore →'}</section></button>`).join('')}</div>
- <button onclick="album(false)">🥚 My hatchery</button>`)
+ <button onclick="album(false)">🥚 My hatchery</button> <button class="quiet" onclick="shellRun()">🐚 Shell Trail</button>`)
+}
+function dayMeter(r){
+ const wins=Math.max(0,Math.min(3,r.days||0))
+ return `<span class="days" aria-label="${wins} of 3 days won">${'●'.repeat(wins)}${'○'.repeat(3-wins)}</span>`
 }
 function album(parent){
  show(`<div class="panel"><h2>${parent?'Parent Corner':'My hatchery'}</h2>
- <p>${parent?'Independent scores count first attempts without help. Guided rounds are excluded. Progress stays in this browser.':'Hatch an egg, solve it on your own, then earn gold on three different days. Tap a tile to practise.'}</p>
+ <p>${parent?'Independent scores count first attempts without help. Guided rounds are excluded. Progress stays in this browser.':'Hatch an egg, solve it on your own. Each dot is a day won without help. Three dots unlock Legendary. Tap a tile to practise.'}</p>
  ${tables.map(x=>`<small>${worlds[x][0]} · × ${x}</small>
  ${count(x)===10?`<div class="hero">${scene(x)}</div>${worlds[x][1]} is awake!`:''}
  ${parent?`<table><tr><th>Fact</th><th>Independent</th><th>Guided</th><th>Days won</th></tr>${numbers.map(i=>{
  const r=fact(x,i)
  return `<tr><td>${i} × ${x}</td><td>${r.right} / ${r.tries}</td><td>${r.guided||0}</td><td>${r.days}</td></tr>`
- }).join('')}</table><br>`:`<div class="grid">${numbers.map(i=>`<button onclick="start(${x},${i})"><strong>${level(fact(x,i))}</strong>${i} × ${x}</button>`).join('')}</div>`}`).join('')}
+ }).join('')}</table><br>`:`<div class="grid">${numbers.map(i=>`<button onclick="start(${x},${i})"><strong>${x===10?level(fact(x,i)):creature(x,growth(fact(x,i)))}</strong>${i} × ${x}${x===10?'':dayMeter(fact(x,i))}</button>`).join('')}</div>`}`).join('')}
  <button onclick="home()">Islands</button></div>`)
 }
 // Revisit weak facts, introduce new groups, then review due facts.
@@ -61,6 +65,7 @@ function next(){
  show(`<div class="panel"><small>Mission complete</small><div class="hero">${scene(t)}</div>
  <h2>${count(t)===10?worlds[t][1]+' is awake!':'Four stars for you!'}</h2>
  <p>${count(t)} of 10 eggs hatched in ${worlds[t][0]}.</p>
+ ${t===5?'<p><button onclick="shellRun()">🐚 Play Shell Trail</button></p>':''}
  <button onclick="start(t)">Play again</button> <button class="quiet" onclick="album(false)">My hatchery</button></div>`)
  return
  }
@@ -81,8 +86,8 @@ function build(){
  helped=true
  filled=0
  show(`<div class="panel">${heading()}<h2>${worlds[t][4]}</h2>
- <p>Tap each friend to fill a group.</p><div class="groups">
- ${Array.from({length:n},(_,i)=>`<button aria-label="Fill group ${i+1}" onclick="fillGroup(this)">${worlds[t][2]}</button>`).join('')}
+ ${t===2?'<div class="lesson meadow"><img src="art/bunny.webp" alt=""></div>':t===5?beachScene('lesson'):""}<p>Tap each friend to fill a group.</p><div class="groups">
+ ${Array.from({length:n},(_,i)=>`<button aria-label="Fill group ${i+1}" onclick="fillGroup(this)">${t===5?creature(5,1):worlds[t][2]}</button>`).join('')}
  </div><h2 id="tally" aria-live="polite">0</h2><div id="go"></div></div>`)
 }
 function fillGroup(el){
@@ -174,8 +179,41 @@ function check(){
  save.stars++
  round++
  persist()
- show(`<div class="panel"><small>+1 star</small><h1>${level(r)} ${first?'It hatched!':'You got it!'}</h1>
+ show(`<div class="panel"><small>+1 star</small><h1>${t===10?level(r):""} ${first?'It hatched!':'You got it!'}</h1>
+ ${t!==10?`<div class="reward ${t===5?'beach':''}">${creature(t,growth(r))}</div><small>${stages[growth(r)][4]}</small>${dayMeter(r)}`:""}
  <h2>${n} × ${t} = ${answer}</h2><p>Turn it around! ${t} × ${n} = ${answer}</p>
  <button onclick="next()">${round===4?'See reward':'Next friend'} →</button></div>`)
 }
 home()
+
+// Bonus practice is separate from first-try scores and daily evolution.
+function shellRun(){
+ const shells=numbers.map(i=>i*5)
+ for(let i=shells.length-1;i>0;i--){
+  const j=Math.floor(Math.random()*(i+1))
+  ;[shells[i],shells[j]]=[shells[j],shells[i]]
+ }
+ show(`<div class="panel"><small>Starfish Beach</small><h2>Shell Trail</h2>
+ ${beachScene('lesson')}
+ <p>Count by fives. Start at 5 and reach 50!</p>
+ <div class="grid trail">${shells.map(v=>`<button value="${v}">🐚<br>${v}</button>`).join('')}</div>
+ <div id="trailStatus" role="status">Find the first shell.</div>
+ <p><button class="quiet" onclick="start(5)">Practise ×5</button></p></div>`)
+ let total=0
+ const output=$('trailStatus')
+ for(const el of document.querySelectorAll('.trail button')){
+  el.onclick=()=>{
+   if(+el.value!==total+5){
+    output.textContent='Try adding 5 to '+total+'.'
+    return
+   }
+   total+=5
+   el.disabled=true
+   el.innerHTML='✓<br>'+total
+   output.textContent=(total/5)+' × 5 = '+total
+   if(total===50){
+    output.innerHTML='All ten shells! 10 × 5 = 50.<p><button onclick="shellRun()">Shuffle and play again</button></p>'
+   }
+  }
+ }
+}
