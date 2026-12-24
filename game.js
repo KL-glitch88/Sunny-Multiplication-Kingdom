@@ -38,7 +38,7 @@ function album(parent){
  ${parent?`<table><tr><th>Fact</th><th>Independent</th><th>Guided</th><th>Days won</th></tr>${numbers.map(i=>{
  const r=fact(x,i)
  return `<tr><td>${i} × ${x}</td><td>${r.right} / ${r.tries}</td><td>${r.guided||0}</td><td>${r.days}</td></tr>`
- }).join('')}</table><br>`:`<div class="grid">${numbers.map(i=>`<button onclick="start(${x},${i})"><strong>${level(fact(x,i))}</strong>${i} × ${x}</button>`).join('')}</div>`}`).join('')}
+ }).join('')}</table><br>`:`<div class="grid">${numbers.map(i=>`<button onclick="start(${x},${i})"><strong>${x===2?bunnyArt(fact(x,i)):level(fact(x,i))}</strong>${i} × ${x}</button>`).join('')}</div>`}`).join('')}
  <button onclick="home()">Islands</button></div>`)
 }
 // Revisit weak facts, introduce new groups, then review due facts.
@@ -81,7 +81,7 @@ function build(){
  helped=true
  filled=0
  show(`<div class="panel">${heading()}<h2>${worlds[t][4]}</h2>
- <p>Tap each friend to fill a group.</p><div class="groups">
+ ${t===2?'<div class="lesson meadow"><img src="art/bunny.webp" alt=""></div>':""}<p>Tap each friend to fill a group.</p><div class="groups">
  ${Array.from({length:n},(_,i)=>`<button aria-label="Fill group ${i+1}" onclick="fillGroup(this)">${worlds[t][2]}</button>`).join('')}
  </div><h2 id="tally" aria-live="polite">0</h2><div id="go"></div></div>`)
 }
@@ -174,7 +174,8 @@ function check(){
  save.stars++
  round++
  persist()
- show(`<div class="panel"><small>+1 star</small><h1>${level(r)} ${first?'It hatched!':'You got it!'}</h1>
+ show(`<div class="panel"><small>+1 star</small><h1>${t===2?"":level(r)} ${first?'It hatched!':'You got it!'}</h1>
+ ${t===2?`<div class="reward">${bunnyArt(r)}</div><small>${stages[bunnyStage(r)][4]}</small>`:""}
  <h2>${n} × ${t} = ${answer}</h2><p>Turn it around! ${t} × ${n} = ${answer}</p>
  <button onclick="next()">${round===4?'See reward':'Next friend'} →</button></div>`)
 }

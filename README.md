@@ -8,10 +8,17 @@ Progress lives in localStorage for one browser profile and origin. Clearing site
 
 ## Collaboration
 
-Read GEMINI.md before changing the artwork. Keep game behaviour in game.js, digit recognition in ink.js and illustrations in art.js. Preview changes in a feature branch before merging. Do not include personal details, keys or progress files in commits.
+ChatGPT creates artwork, implements changes and fixes defects on feature branches. Gemini reviews pull requests using GEMINI.md. Keep player data and secrets out of commits.
+
+## Bunny Meadow
+
+The ×2 hatchery shows an egg before completion, a hatchling after guided success, an explorer after independent success, a guardian after two successful days and a legendary bunny after three. The stages use existing save fields. Other tables retain their original icons.
+
+Run `python smoke.py` with Playwright and Chromium installed. Set CHROMIUM for a custom executable.
 
 ## Next milestones
 
 - Add skip-counting and array challenges, then a guardian encounter.
 - Playtest recognition, mastery scheduling and mobile layouts.
 - Add a customisable sanctuary, audio, install support and more tables after testing.
+
