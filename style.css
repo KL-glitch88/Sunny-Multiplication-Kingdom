@@ -1,0 +1,44 @@
+*{box-sizing:border-box}
+body{margin:0;background:radial-gradient(ellipse at top,#4a427f,transparent 74%),#141831;color:#fff9ea;font: bold 17px/1.4 'Trebuchet MS',sans-serif;text-align:center;min-height:100vh}
+header,main{width:min(960px,96%);margin:auto}
+header,.row{display:flex;align-items:center;justify-content:space-between;gap:6px}
+header{padding:15px 0}header button,.quiet{background:#ffffff16;box-shadow:none;color:white;border:1px solid #ffffff40;font-size:15px}
+#stars,small{color:#ffdb79}
+main{padding:12px 0 45px}
+button{font:inherit;color:#282244;border:0;border-radius:17px;background:#ffda74;box-shadow:0 5px #d88d47;padding:10px 16px;cursor:pointer;touch-action:manipulation;min-height:44px}
+button:active{transform:translateY(3px);box-shadow:none}
+button:disabled{opacity:.6;cursor:default}
+h1,h2,p{margin:8px auto 16px}
+h1{font:900 clamp(32px,5vw,56px)/1.03 Georgia,serif;letter-spacing:-1.5px;text-shadow:0 4px #291a4c}
+small{text-transform:uppercase;letter-spacing:2px;font-size:12px}
+.worlds,.grid,.keys{display:grid;gap:16px;margin:24px auto;grid-template-columns:repeat(3,1fr)}
+.worlds button{overflow:hidden;padding:0 0 16px;background:#fff7df;box-shadow:0 7px #b9a4ce,inset 0 0 0 3px white;border-radius:26px;font-size:21px}
+svg{display:block;width:100%;margin:auto}
+.worlds span{display:block;margin:12px auto 0;font-size:15px}
+.track{display:block;width:80%;height:9px;border-radius:8px;background:#e2dae7;overflow:hidden;margin:10px auto}
+.track i{display:block;height:100%;background:#1cb592}
+.panel{background:#29284c;border:2px solid #ffffff30;border-radius:28px;padding:18px;max-width:620px;margin:auto}
+.grid{grid-template-columns:repeat(5,1fr);gap:10px}
+.grid button{padding:8px 1px;background:#fff6dc;box-shadow:0 4px #baabc7;font-size:15px}
+.grid strong{display:block;font-size:26px}
+.keys{max-width:310px;gap:9px;margin:14px auto}
+.keys button{background:#fffbef;box-shadow:0 4px #c1acd6;font-size:21px}
+.keys button:last-child{background:#76ecc6}
+.groups{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:12px auto}
+.groups button{font-size:19px;padding:6px;background:#fff8e7;box-shadow:none}
+.groups b{display:grid;grid-template-columns:repeat(var(--n),1fr);line-height:1.2}
+#answer{color:#ffda74}
+#feedback{min-height:26px;color:#a8f6df}
+canvas{background:white;width:28%;max-width:130px;touch-action:none;border-radius:14px;margin:6px}
+table{border-collapse:collapse;width:100%;font-size:14px}td,th{padding:6px 1px;border-bottom:1px solid #ffffff30}
+.hero{max-width:245px;border-radius:20px;margin:10px auto;overflow:hidden}
+@media(max-width:650px){
+.worlds{grid-template-columns:1fr;gap:14px;margin:14px auto}
+.worlds button{display:grid;grid-template-columns:42% 58%;padding:0;align-items:center;font-size:18px}
+.worlds span{margin:0;font-size:14px}.worlds svg{grid-row:1/4;height:100%;object-fit:cover}
+.worlds section{padding:6px}
+header button,.quiet{font-size:13px;padding:7px}
+header{padding:7px 0}.panel{padding:10px}.grid{gap:6px}.grid button{font-size:13px}
+main{padding-top:5px}p{font-size:15px}h1{font-size:32px}
+}
+@media(prefers-reduced-motion:no-preference){.friend{animation:bob 3s ease-in-out infinite}@keyframes bob{50%{transform:translateY(-7px)}}}
