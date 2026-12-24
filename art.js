@@ -1,8 +1,8 @@
 function scene(t){
  if(t===2)return '<div class="meadow"><img class="friend" src="art/bunny.webp" alt="Twin Bunny waving in the meadow"></div>'
- const [sky,land,fur]=({2:['#83dfeb','#82cd75','#fff4e1'],5:['#ffb098','#2ccad6','#ff975d'],10:['#978dee','#716dbe','#77e8db']})[t]
- const shape=t===5?'<path d="M139 49Q150 25 161 49L179 85 221 92Q246 97 225 114L195 139 201 174Q204 195 183 184L150 166 114 184Q94 194 99 171L105 139 74 112Q56 95 81 92L121 85Z"/><circle cx="147" cy="69" r="5" fill="#ffe787" stroke="none"/>':
- '<path d="M150 70V43M90 119H73m137 0h18"/><circle cx="150" cy="38" r="10" fill="#ffdd63"/><rect x="110" y="124" width="80" height="55" rx="17"/><rect x="88" y="65" width="124" height="85" rx="25"/><rect x="102" y="82" width="96" height="55" rx="17" fill="#f5ffff"/><path d="M135 164h30" stroke="#463465" stroke-linecap="round"/>'
+ if(t===5)return beachScene()
+ const [sky,land,fur]=['#978dee','#716dbe','#77e8db']
+ const shape='<path d="M150 70V43M90 119H73m137 0h18"/><circle cx="150" cy="38" r="10" fill="#ffdd63"/><rect x="110" y="124" width="80" height="55" rx="17"/><rect x="88" y="65" width="124" height="85" rx="25"/><rect x="102" y="82" width="96" height="55" rx="17" fill="#f5ffff"/><path d="M135 164h30" stroke="#463465" stroke-linecap="round"/>'
  return `<svg viewBox="0 0 300 210" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
  <rect width="300" height="210" fill="${sky}"/><circle cx="247" cy="47" r="30" fill="#fff1b1"/>
  <path fill="#fff" opacity=".7" d="M0 63Q15 32 34 48Q55 10 73 51Q96 47 97 63ZM201 80Q213 60 236 68Q253 40 274 66Q292 62 300 80Z"/>
@@ -26,11 +26,20 @@ const stages=[
  [996,53,401,645,'Guardian'],
  [1410,0,750,700,'Legendary']
 ]
-function bunnyStage(r){
+
+const seaStars=[
+ [47,339,244,272],[325,292,330,319],[686,195,420,404],
+ [1118,144,469,465],[1588,56,584,562]
+]
+function growth(r){
  return r.days>=3?4:r.days>=2?3:r.right?2:r.done?1:0
 }
-function bunnyArt(r){
- const [x,y,w,h,name]=stages[bunnyStage(r)]
- return `<svg class="sprite" style="aspect-ratio:${w} / ${h}" viewBox="${x} ${y} ${w} ${h}" role="img" aria-label="${name}" preserveAspectRatio="xMidYMax meet">
- <image href="art/stages.webp" width="2172" height="724"/></svg>`
+function creature(table,stage){
+ const beach=table===5
+ const [x,y,w,h]=(beach?seaStars:stages)[stage]
+ return `<svg class="sprite" style="aspect-ratio:${w} / ${h}" viewBox="${x} ${y} ${w} ${h}" role="img" aria-label="${stages[stage][4]}" preserveAspectRatio="xMidYMax meet">
+ <svg x="${x}" y="${y}" width="${w}" height="${h}" overflow="hidden"><image x="-${x}" y="-${y}" href="art/${beach?'starry':'stages'}.webp" width="2172" height="724"/></svg></svg>`
+}
+function beachScene(extra=''){
+ return `<div class="meadow beach ${extra}"><div class="friend">${creature(5,3)}</div></div>`
 }
