@@ -72,3 +72,29 @@ main{padding-top:5px}p{font-size:15px}h1{font-size:32px}
 .towers button[aria-pressed=true] i{background:#ffe978;box-shadow:0 0 4px #fff7a7}
 .towers button:disabled{opacity:1}
 #tip{margin:6px 0 12px;color:#a8f6df}
+.orchard{background:#ffcbac url(art/orchard.webp) center/cover}
+.orchard .friend{position:absolute;height:81%;bottom:5%;width:88%}
+.orchard .friend .sprite{height:100%;width:100%}
+@media(min-width:651px){.worlds{grid-template-columns:repeat(2,1fr);max-width:760px}.worlds .meadow{aspect-ratio:2.2}}
+@media(min-width:900px){.worlds{grid-template-columns:repeat(4,1fr);max-width:none}.worlds .meadow{aspect-ratio:10/7}}
+.bonus,#berries{display:flex;justify-content:center;gap:8px;flex-wrap:wrap}
+#berries span{background:#fff7df;border-radius:12px;padding:4px;font-size:clamp(14px,4vw,20px)}
+#berries .served,.guests .correct:disabled{background:#76ecc6;opacity:1}
+.guests{max-width:380px;margin:18px auto}
+#picnicTip{color:#a8f6df}
+.cavern{background:#8dd3fa url(art/cavern.webp) center/cover}
+.cavern .friend{position:absolute;height:82%;bottom:5%;width:90%}
+.cavern .friend .sprite{height:100%;width:100%}
+@media(min-width:651px) and (max-width:919px){
+ .worlds{grid-template-columns:repeat(6,1fr);max-width:800px}
+ .worlds button{grid-column:span 2;font-size:18px}
+ .worlds button:nth-child(4){grid-column:2/span 2}
+ .worlds .meadow{aspect-ratio:10/7}
+}
+@media(min-width:920px){.worlds{grid-template-columns:repeat(5,1fr);gap:12px}.worlds button{font-size:18px}}
+#gems,#picks{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin:16px auto;max-width:350px}
+#gems span{padding:5px 3px;border-radius:10px;background:#161a39;font-size:clamp(14px,4vw,20px)}
+#gems i{font-style:normal;opacity:.14}
+#gems.lit i{opacity:1;filter:hue-rotate(70deg)}
+#picks button{min-width:65px;font-size:22px}
+#gemTip{color:#a8f6df}

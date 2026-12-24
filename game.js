@@ -1,10 +1,12 @@
 const $=id=>document.getElementById(id)
 const worlds={
  2:['Bunny Meadow','Twin Bunny','🐰','🥕','Give each bunny 2 carrots.'],
+ 3:['Dragon Orchard','Pip','🐲','🍓','Give each dragon 3 strawberries.'],
+ 4:['Crystal Cavern','Frost','🦊','💎','Give each fox 4 crystals.'],
  5:['Starfish Beach','Starry','⭐','🐚','Give each starfish 5 shells.'],
  10:['Robot City','Decabot','🤖','🔋','Give each robot 10 batteries.']
 }
-const tables=[2,5,10], numbers=Array.from({length:10},(_,i)=>i+1)
+const tables=[2,3,4,5,10], numbers=Array.from({length:10},(_,i)=>i+1)
 const key='sunny.kingdom.v1'
 let save={stars:0,facts:{}},offline=false
 try{save=JSON.parse(localStorage.getItem(key))||save}catch{offline=true}
@@ -27,7 +29,7 @@ function home(){
  <section>${worlds[x][0]}<span>× ${x} &nbsp; · &nbsp; ${count(x)} / 10 eggs</span>
  <div class="track"><i style="width:${count(x)*10}%"></i></div>
  ${count(x)===10?'Play again':'Explore →'}</section></button>`).join('')}</div>
- <button onclick="album(false)">🥚 My hatchery</button> <div class="bonus"><button class="quiet" onclick="shellRun()">🐚 Shell Trail</button> <button class="quiet" onclick="powerUp()">⚡ Power Up</button></div>`)
+ <button onclick="album(false)">🥚 My hatchery</button> <div class="bonus"><button class="quiet" onclick="picnic()">🍓 Dragon Picnic</button> <button class="quiet" onclick="doubleGems()">💎 Crystal Doubles</button> <button class="quiet" onclick="shellRun()">🐚 Shell Trail</button> <button class="quiet" onclick="powerUp()">⚡ Power Up</button></div>`)
 }
 function dayMeter(r){
  const wins=Math.max(0,Math.min(3,r.days||0))
@@ -64,6 +66,8 @@ function next(){
  show(`<div class="panel"><small>Mission complete</small><div class="hero">${scene(t)}</div>
  <h2>${count(t)===10?worlds[t][1]+' is awake!':'Four stars for you!'}</h2>
  <p>${count(t)} of 10 eggs hatched in ${worlds[t][0]}.</p>
+ ${t===3?'<p><button onclick="picnic()">🍓 Play Dragon Picnic</button></p>':''}
+ ${t===4?'<p><button onclick="doubleGems()">💎 Play Crystal Doubles</button></p>':''}
  ${t===5?'<p><button onclick="shellRun()">🐚 Play Shell Trail</button></p>':''}
  ${t===10?'<p><button onclick="powerUp()">⚡ Play Power Up</button></p>':''}
  <button onclick="start(t)">Play again</button> <button class="quiet" onclick="album(false)">My hatchery</button></div>`)
@@ -79,7 +83,7 @@ function heading(){
  return `<small>${worlds[t][0]} · ${round+1} of 4</small>`
 }
 function objects(){
- return '<b style="--n:'+Math.min(t,5)+'">'+('<span>'+worlds[t][3]+'</span>').repeat(t)+'</b>'
+ return '<b style="--n:'+(t===4?2:Math.min(t,5))+'">'+('<span>'+worlds[t][3]+'</span>').repeat(t)+'</b>'
 }
 let filled
 function build(){
@@ -97,7 +101,7 @@ function fillGroup(el){
  el.innerHTML=objects()
  filled++
  $('tally').textContent=numbers.slice(0,filled).map(i=>i*t).join(' → ')
- if(filled===n)$('go').innerHTML=`<p>${Array(n).fill(t).join(' + ')} = ${n*t}</p><button onclick="ask()">Try it from memory →</button>`
+ if(filled===n)$('go').innerHTML=`${t===4?'<p>Two pairs per fox! Double '+(n*2)+' to get '+(n*4)+'.</p>':''}<p>${Array(n).fill(t).join(' + ')} = ${n*t}</p><button onclick="ask()">Try it from memory →</button>`
 }
 function ask(){
  entry=''
@@ -180,7 +184,7 @@ function check(){
  round++
  persist()
  show(`<div class="panel"><small>+1 star</small><h1>${first?'It hatched!':'You got it!'}</h1>
- <div class="reward ${t===5?'beach':t===10?'city':''}">${creature(t,growth(r))}</div><small>${stages[growth(r)][4]}</small>${dayMeter(r)}
+ <div class="reward ${t===4?'cavern':t===3?'orchard':t===5?'beach':t===10?'city':''}">${creature(t,growth(r))}</div><small>${stages[growth(r)][4]}</small>${dayMeter(r)}
  <h2>${n} × ${t} = ${answer}</h2><p>Turn it around! ${t} × ${n} = ${answer}</p>
  <button onclick="next()">${round===4?'See reward':'Next friend'} →</button></div>`)
 }
@@ -258,4 +262,85 @@ function powerUp(){
   }
  }
  loadStation()
+}
+
+// Work backwards from the total to the number of groups.
+function picnic(){
+ const pool=numbers.slice()
+ function serve(){
+  const groups=pool.splice(Math.floor(Math.random()*pool.length),1)[0]
+  const total=groups*3
+  show(`<div class="panel"><small>Dragon Picnic · ${10-pool.length} of 5</small>
+  <h2>Pip picked ${total} strawberries!</h2>
+  ${guardianScene(3,'lesson')}
+  <p>Each dragon eats 3 berries. How many dragons can Pip feed with no berries left?</p>
+  <div id="berries" aria-label="${groups} groups of three">${'<span>🍓🍓🍓</span>'.repeat(groups)}</div>
+  <div class="grid guests">${numbers.map(i=>`<button value="${i}">${i}</button>`).join('')}</div>
+  <div role="status" id="picnicTip">Choose the number of dragons.</div>
+  <div id="continue"></div></div>`)
+  const choices=document.querySelectorAll('.guests button')
+  choices.forEach(btn=>btn.onclick=()=>{
+   const guess=Number(btn.value)
+   const tip=$('picnicTip')
+   document.querySelectorAll('#berries span').forEach((el,i)=>el.classList.toggle('served',i<guess))
+   if(guess!==groups){
+    tip.textContent=guess<groups?`${guess} × 3 = ${guess*3}. You still have ${total-guess*3} berries!`:`${guess} × 3 = ${guess*3}. Try fewer dragons.`
+    return
+   }
+   choices.forEach(el=>el.disabled=true)
+   btn.classList.add('correct')
+   const done=pool.length===5
+   tip.textContent=`${groups} × 3 = ${total}. ${done?'Picnic complete!':'Just enough for everyone!'}`
+   $('continue').innerHTML=done?'<p><button onclick="picnic()">Play again</button> <button class="quiet" onclick="start(3)">Practise ×3</button></p>':'<p><button>Next picnic →</button></p>'
+   if(!done)$('continue').querySelector('button').onclick=serve
+  })
+ }
+ serve()
+}
+
+// Each fox starts with one pair. Mirror the pairs to connect ×2 with ×4.
+function doubleGems(){
+ const pool=numbers.slice()
+ function play(){
+  const foxCount=pool.splice(Math.floor(Math.random()*pool.length),1)[0]
+  const pairs=foxCount*2
+  show(`<div class="panel"><small>Crystal Doubles · ${10-pool.length} of 5</small>
+   <h2 id="challenge"></h2>
+   ${guardianScene(4,'lesson')}
+   <div id="gems" aria-hidden="true">${'<span>💎💎<br><i>💎💎</i></span>'.repeat(foxCount)}</div>
+   <p id="clue"></p><div id="picks"></div><p role="status" id="gemTip"></p>
+   <div id="gemNext"></div></div>`)
+  function choose(doubled){
+   const target=doubled?pairs*2:pairs
+   $('challenge').textContent=foxCount+' × '+(doubled?4:2)+' = ?'
+   $('clue').textContent=doubled?
+    `Frost added another pair to every group. What is ${pairs} + ${pairs}?`:
+    'Count the bright crystals. Each group has 2.'
+   $('gems').classList.toggle('lit',doubled)
+   const tip=$('gemTip')
+   tip.textContent=''
+   const options=[target,target+2,target>2?target-2:target+4]
+   for(let i=2;i>0;i--){
+    const j=Math.floor(Math.random()*(i+1))
+    ;[options[i],options[j]]=[options[j],options[i]]
+   }
+   $('picks').innerHTML=options.map(v=>`<button value="${v}">${v}</button>`).join('')
+   $('picks').querySelectorAll('button').forEach(btn=>btn.onclick=()=>{
+    if(+btn.value!==target){
+     tip.textContent=doubled?'Count the top row, then add the bottom row.':'Count in twos. Skip the dim crystals.'
+     return
+    }
+    if(!doubled)return choose(true)
+    $('picks').replaceChildren()
+    $('challenge').textContent=foxCount+' × 4 = '+target
+    $('clue').textContent=`${pairs} + ${pairs} = ${target}`
+    const done=pool.length===5
+    tip.textContent=done?'All five caves are sparkling!':'You doubled it!'
+    $('gemNext').innerHTML=done?'<button onclick="doubleGems()">Play again</button> <button class="quiet" onclick="start(4)">Practise ×4</button>':'<button>Next cave →</button>'
+    if(!done)$('gemNext').firstElementChild.onclick=play
+   })
+  }
+  choose(false)
+ }
+ play()
 }
