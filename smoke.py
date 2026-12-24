@@ -54,3 +54,33 @@ with sync_playwright() as p:
    a.evaluate('window.testTime+=86400000')
  assert a.locator('.reward svg.sprite').get_attribute('aria-label')=='Legendary'
  assert not errors
+ # Five different targets, ten windows per building, and no score changes.
+ before=a.evaluate('JSON.stringify(save)')
+ a.evaluate('powerUp()')
+ seen=set()
+ for station in range(5):
+  goal=int(a.locator('h2').first.inner_text().split()[2])
+  assert goal in range(10,101,10) and goal not in seen
+  seen.add(goal)
+  blocks=a.locator('.towers button')
+  blocks.first.click()
+  blocks.first.click()
+  a.locator('#power').click()
+  assert 'More' in a.locator('#tip').inner_text()
+  for i in range(goal//10):
+   blocks.nth(i).click()
+  assert a.locator('.towers [aria-pressed=true] i').count()==goal
+  a.locator('#power').click()
+  assert 'powered' in a.locator('#tip').inner_text()
+  a.locator('#power').click()
+ assert a.evaluate('JSON.stringify(save)')==before
+ a.evaluate('start(10,10)')
+ for block in a.locator('.groups button').all():block.click()
+ assert a.locator('.groups b span').count()==100
+ a.locator('#go button').click()
+ a.keyboard.type('100')
+ a.keyboard.press('Enter')
+ assert '10 × 10 = 100' in a.locator('h2').inner_text()
+ a.reload()
+ assert a.evaluate('fact(10,10).done')
+ assert not errors

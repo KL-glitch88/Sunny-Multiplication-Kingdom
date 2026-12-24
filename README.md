@@ -10,9 +10,9 @@ Progress lives in localStorage for one browser profile and origin. Clearing site
 
 ChatGPT creates artwork, implements changes and fixes defects on feature branches. Gemini reviews pull requests using GEMINI.md. Keep player data and secrets out of commits.
 
-## Bunny Meadow and Starfish Beach
+## Bunny Meadow, Starfish Beach and Robot City
 
-The ×2 and ×5 hatchery shows an egg before completion, a hatchling after guided success, an explorer after independent success, a guardian after two successful days and a legendary bunny after three. The stages use existing save fields. Each filled dot represents an independent win on a distinct Perth day. Shell Trail lets players tap shuffled multiples of five in order without affecting their scores.
+The hatchery for all three tables shows an egg before completion, a hatchling after guided success, an explorer after independent success, a guardian after two successful days and a legendary guardian after three. The stages use existing save fields. Each filled dot represents an independent win on a distinct Perth day. Shell Trail lets players tap shuffled multiples of five in order without affecting their scores. Power Up asks players to light ten windows per building to meet five different targets. Both mini-games leave progress untouched.
 
 Run `python smoke.py` with Playwright and Chromium installed. Set CHROMIUM for a custom executable.
 

@@ -14,7 +14,6 @@ function persist(){
 const date=()=>Math.floor((Date.now()+28800000)/86400000)
 const fact=(t,n)=>save.facts[t+'-'+n]||{tries:0,right:0,days:0,due:0}
 const count=t=>numbers.filter(n=>fact(t,n).done).length
-const level=r=>r.days>=3?'🌟':r.right?'🐲':r.done?'🐣':'🥚'
 let t,n,round,queue,answer,helped,entry,ink=false,missed
 function show(html){
  $('stars').textContent='⭐ '+save.stars
@@ -28,7 +27,7 @@ function home(){
  <section>${worlds[x][0]}<span>× ${x} &nbsp; · &nbsp; ${count(x)} / 10 eggs</span>
  <div class="track"><i style="width:${count(x)*10}%"></i></div>
  ${count(x)===10?'Play again':'Explore →'}</section></button>`).join('')}</div>
- <button onclick="album(false)">🥚 My hatchery</button> <button class="quiet" onclick="shellRun()">🐚 Shell Trail</button>`)
+ <button onclick="album(false)">🥚 My hatchery</button> <div class="bonus"><button class="quiet" onclick="shellRun()">🐚 Shell Trail</button> <button class="quiet" onclick="powerUp()">⚡ Power Up</button></div>`)
 }
 function dayMeter(r){
  const wins=Math.max(0,Math.min(3,r.days||0))
@@ -42,7 +41,7 @@ function album(parent){
  ${parent?`<table><tr><th>Fact</th><th>Independent</th><th>Guided</th><th>Days won</th></tr>${numbers.map(i=>{
  const r=fact(x,i)
  return `<tr><td>${i} × ${x}</td><td>${r.right} / ${r.tries}</td><td>${r.guided||0}</td><td>${r.days}</td></tr>`
- }).join('')}</table><br>`:`<div class="grid">${numbers.map(i=>`<button onclick="start(${x},${i})"><strong>${x===10?level(fact(x,i)):creature(x,growth(fact(x,i)))}</strong>${i} × ${x}${x===10?'':dayMeter(fact(x,i))}</button>`).join('')}</div>`}`).join('')}
+ }).join('')}</table><br>`:`<div class="grid">${numbers.map(i=>`<button onclick="start(${x},${i})"><strong>${creature(x,growth(fact(x,i)))}</strong>${i} × ${x}${dayMeter(fact(x,i))}</button>`).join('')}</div>`}`).join('')}
  <button onclick="home()">Islands</button></div>`)
 }
 // Revisit weak facts, introduce new groups, then review due facts.
@@ -66,6 +65,7 @@ function next(){
  <h2>${count(t)===10?worlds[t][1]+' is awake!':'Four stars for you!'}</h2>
  <p>${count(t)} of 10 eggs hatched in ${worlds[t][0]}.</p>
  ${t===5?'<p><button onclick="shellRun()">🐚 Play Shell Trail</button></p>':''}
+ ${t===10?'<p><button onclick="powerUp()">⚡ Play Power Up</button></p>':''}
  <button onclick="start(t)">Play again</button> <button class="quiet" onclick="album(false)">My hatchery</button></div>`)
  return
  }
@@ -86,8 +86,8 @@ function build(){
  helped=true
  filled=0
  show(`<div class="panel">${heading()}<h2>${worlds[t][4]}</h2>
- ${t===2?'<div class="lesson meadow"><img src="art/bunny.webp" alt=""></div>':t===5?beachScene('lesson'):""}<p>Tap each friend to fill a group.</p><div class="groups">
- ${Array.from({length:n},(_,i)=>`<button aria-label="Fill group ${i+1}" onclick="fillGroup(this)">${t===5?creature(5,1):worlds[t][2]}</button>`).join('')}
+ ${t===2?'<div class="lesson meadow"><img src="art/bunny.webp" alt=""></div>':guardianScene(t,'lesson')}<p>Tap each friend to fill a group.</p><div class="groups">
+ ${Array.from({length:n},(_,i)=>`<button aria-label="Fill group ${i+1}" onclick="fillGroup(this)">${t===2?worlds[t][2]:creature(t,1)}</button>`).join('')}
  </div><h2 id="tally" aria-live="polite">0</h2><div id="go"></div></div>`)
 }
 function fillGroup(el){
@@ -179,8 +179,8 @@ function check(){
  save.stars++
  round++
  persist()
- show(`<div class="panel"><small>+1 star</small><h1>${t===10?level(r):""} ${first?'It hatched!':'You got it!'}</h1>
- ${t!==10?`<div class="reward ${t===5?'beach':''}">${creature(t,growth(r))}</div><small>${stages[growth(r)][4]}</small>${dayMeter(r)}`:""}
+ show(`<div class="panel"><small>+1 star</small><h1>${first?'It hatched!':'You got it!'}</h1>
+ <div class="reward ${t===5?'beach':t===10?'city':''}">${creature(t,growth(r))}</div><small>${stages[growth(r)][4]}</small>${dayMeter(r)}
  <h2>${n} × ${t} = ${answer}</h2><p>Turn it around! ${t} × ${n} = ${answer}</p>
  <button onclick="next()">${round===4?'See reward':'Next friend'} →</button></div>`)
 }
@@ -194,7 +194,7 @@ function shellRun(){
   ;[shells[i],shells[j]]=[shells[j],shells[i]]
  }
  show(`<div class="panel"><small>Starfish Beach</small><h2>Shell Trail</h2>
- ${beachScene('lesson')}
+ ${guardianScene(5,'lesson')}
  <p>Count by fives. Start at 5 and reach 50!</p>
  <div class="grid trail">${shells.map(v=>`<button value="${v}">🐚<br>${v}</button>`).join('')}</div>
  <div id="trailStatus" role="status">Find the first shell.</div>
@@ -216,4 +216,46 @@ function shellRun(){
    }
   }
  }
+}
+
+// Each selected pack contains ten lights. No changes to mastery or stars.
+function powerUp(){
+ const targets=numbers.slice()
+ for(let i=targets.length-1;i>0;i--){
+  const j=Math.floor(Math.random()*(i+1))
+  ;[targets[i],targets[j]]=[targets[j],targets[i]]
+ }
+ let station=0
+ function loadStation(){
+  const goal=targets[station]
+  show(`<div class="panel"><small>Robot City · Station ${station+1} of 5</small>
+  <h2>Light up ${goal*10} windows!</h2>
+  ${guardianScene(10,'lesson')}
+  <p>Tap a building to switch its 10 lights on or off.</p>
+  <div class="grid towers">${numbers.map(i=>`<button aria-label="Building ${i}" aria-pressed="false">${'<i></i>'.repeat(10)}</button>`).join('')}</div>
+  <h2 id="lights" aria-live="polite">0 × 10 = 0</h2>
+  <div id="tip" role="status"></div>
+  <button id="power">Check lights</button></div>`)
+  const blocks=[...document.querySelectorAll('.towers button')]
+  let on=0
+  blocks.forEach(block=>block.onclick=()=>{
+   const active=block.getAttribute('aria-pressed')==='true'
+   block.setAttribute('aria-pressed',String(!active))
+   on+=active?-1:1
+   $('lights').textContent=on+' × 10 = '+on*10
+   $('tip').textContent=''
+  })
+  $('power').onclick=()=>{
+   if(on!==goal){
+    $('tip').textContent=on<goal?'More lights needed!':'Too bright! Switch some off.'
+    return
+   }
+   blocks.forEach(block=>block.disabled=true)
+   station++
+   $('tip').textContent=station===5?'All five stations powered!':'Station powered!'
+   $('power').textContent=station===5?'Back to Robot City':'Next station →'
+   $('power').onclick=station===5?()=>start(10):loadStation
+  }
+ }
+ loadStation()
 }
