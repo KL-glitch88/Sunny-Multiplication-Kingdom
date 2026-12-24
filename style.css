@@ -61,3 +61,14 @@ main{padding-top:5px}p{font-size:15px}h1{font-size:32px}
 .days{display:block;letter-spacing:2px;font-size:13px;color:#11675f}
 .panel> .days{color:#a8f6df;font-size:18px}
 .trail button:disabled{background:#89f1cc;opacity:1}
+.city{background:#b2b6f6 url(art/city.webp) center/cover}
+.city .friend{position:absolute;height:80%;bottom:6%;aspect-ratio:463/572}
+.city .friend .sprite{height:100%;width:100%}
+.bonus{margin:18px auto}
+.towers{max-width:355px;margin:12px auto 20px}
+.towers button{display:grid;grid-template-columns:1fr 1fr;gap:3px;background:#393e7b;padding:8px;border-radius:10px;box-shadow:0 4px #131634}
+.towers i{background:#202748;height:8px;border-radius:2px}
+.towers button[aria-pressed=true]{background:#057776}
+.towers button[aria-pressed=true] i{background:#ffe978;box-shadow:0 0 4px #fff7a7}
+.towers button:disabled{opacity:1}
+#tip{margin:6px 0 12px;color:#a8f6df}
